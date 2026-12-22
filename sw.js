@@ -1,4 +1,4 @@
-const CACHE = 'furbis-v5';
+const CACHE = 'furbis-v6';
 const FILES = ['./', './index.html', './logo.png', './manifest.json'];
 
 self.addEventListener('install', e => {
