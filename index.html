@@ -119,6 +119,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height
 .sync-info strong{color:var(--text);}
 /* офлайн баннер */
 .offline-banner{position:fixed;bottom:0;left:0;right:0;background:rgba(249,199,79,0.15);border-top:1px solid rgba(249,199,79,0.3);color:var(--amber);font-size:12px;text-align:center;padding:8px;z-index:300;font-family:var(--font-b);}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.filters select{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;font-family:var(--font-b);outline:none;-webkit-appearance:none;appearance:none;}
+.filters select:focus{border-color:var(--accent);}
+.filters select option{background:var(--surface2);}
 </style>
 </head>
 <body>
