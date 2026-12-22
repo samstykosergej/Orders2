@@ -375,10 +375,51 @@ function showPage(name){
   if(name==='sync') loadSyncSettingsToForm();
 }
 
+  function getOrderYear(o){
+  // Год «закрытия» заказа: фактическая сдача → срок сдачи → дата начала.
+  const d = o.dateActual || o.dateEnd || o.date || '';
+  const m = d.match(/^(\d{4})/);
+  return m ? m[1] : null;
+}
+
+function fillYearFilter(){
+  const sel = document.getElementById('filter-year');
+  if(!sel) return;
+  const cur = sel.value;
+  const years = [...new Set(orders.map(getOrderYear).filter(Boolean))]
+    .sort((a,b)=>b-a);
+  sel.innerHTML = '<option value="">Все годы</option>' +
+    years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if (years.includes(cur)) sel.value = cur;
+}
+
+function getFilteredOrders(){
+  const year = document.getElementById('filter-year').value;
+  const status = document.getElementById('filter-status').value;
+  return orders.filter(o=>{
+    if (year && getOrderYear(o) !== year) return false;
+    if (status && o.status !== status) return false;
+    return true;
+  });
+}
+
+function fillStatsYearFilter(){
+  const sel = document.getElementById('stats-year');
+  if(!sel) return;
+  const cur = sel.value;
+  const years = [...new Set(orders.map(getOrderYear).filter(Boolean))]
+    .sort((a,b)=>b-a);
+  sel.innerHTML = '<option value="">Все годы</option>' +
+    years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if (years.includes(cur)) sel.value = cur;
+}
 function renderOrders(){
+fillYearFilter();
   const el=document.getElementById('orders-list');
   if(!orders.length){el.innerHTML='<div class="empty"><span>📦</span>Заказов пока нет.<br>Нажмите «+ Новый» чтобы добавить.</div>';return;}
-  el.innerHTML=[...orders].sort((a,b)=>(b.date||'')>(a.date||'')?1:-1).map(o=>{
+  const list=getFilteredOrders();
+  if(!list.length){el.innerHTML='<div class="empty"><span>🔍</span>По выбранному фильтру заказов нет.<br>Попробуйте изменить год или статус.</div>';return;}
+  el.innerHTML=[...list].sort((a,b)=>(b.date||'')>(a.date||'')?1:-1).map(o=>{  
     const price=orderPrice(o);
     const profit=calcProfit(o);
     const profitNet=calcProfitAfterTax(o);
@@ -518,31 +559,43 @@ function openDetail(id){
 }
 
 function renderStats(){
+  fillStatsYearFilter();
   const el=document.getElementById('stats-content');
   if(!orders.length){el.innerHTML='<div class="empty"><span>📊</span>Нет данных.</div>';return;}
-  const total=orders.reduce((s,o)=>s+orderPrice(o),0);
-  const totalMats=orders.reduce((s,o)=>s+matsSum(o),0);
-  const totalMM=orders.reduce((s,o)=>s+mmSum(o),0);
-  const totalPays=orders.reduce((s,o)=>s+paidSum(o.payments),0);
-  const totalTax=orders.reduce((s,o)=>s+calcTax(o),0);
+
+  const year=document.getElementById('stats-year').value;
+  const list=year ? orders.filter(o=>getOrderYear(o)===year) : orders;
+
+  if(!list.length){
+    el.innerHTML='<div class="empty"><span>🔍</span>За '+year+' год заказов нет.<br>Выберите другой год или «Все годы».</div>';
+    return;
+  }
+
+  const total=list.reduce((s,o)=>s+orderPrice(o),0);
+  const totalMats=list.reduce((s,o)=>s+matsSum(o),0);
+  const totalMM=list.reduce((s,o)=>s+mmSum(o),0);
+  const totalPays=list.reduce((s,o)=>s+paidSum(o.payments),0);
+  const totalTax=list.reduce((s,o)=>s+calcTax(o),0);
   const totalProfit=total-totalMats-totalMM-totalPays;
   const totalProfitNet=totalProfit-totalTax;
-  const totalCash=orders.reduce((s,o)=>s+calcCash(o),0);
-  const clientDebtTotal=orders.reduce((s,o)=>s+Math.max(0,orderPrice(o)-paidSum(o.clientPayments)),0);
-  const masterDebtTotal=orders.reduce((s,o)=>s+Math.max(0,masterDebtOf(o)),0);
-  const done=orders.filter(o=>o.status==='done').length;
-  const inWork=orders.filter(o=>o.status==='work').length;
+  const totalCash=list.reduce((s,o)=>s+calcCash(o),0);
+  const clientDebtTotal=list.reduce((s,o)=>s+Math.max(0,orderPrice(o)-paidSum(o.clientPayments)),0);
+  const masterDebtTotal=list.reduce((s,o)=>s+Math.max(0,masterDebtOf(o)),0);
+  const done=list.filter(o=>o.status==='done').length;
+  const inWork=list.filter(o=>o.status==='work').length;
+  const yearLabel=year?(' · '+year):'';
+
   el.innerHTML=`
-    <div class="stat-card"><div class="stat-label">Всего заказов</div><div class="stat-val blue">${orders.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Всего заказов${yearLabel}</div><div class="stat-val blue">${list.length}</div></div>
     <div class="stat-card"><div class="stat-label">В работе</div><div class="stat-val amber">${inWork}</div></div>
     <div class="stat-card"><div class="stat-label">Выполнено</div><div class="stat-val green">${done}</div></div>
-    <div class="stat-card"><div class="stat-label">Общая выручка</div><div class="stat-val blue">${fmt(total)} ₽</div></div>
+    <div class="stat-card"><div class="stat-label">Общая выручка${yearLabel}</div><div class="stat-val blue">${fmt(total)} ₽</div></div>
     <div class="stat-card"><div class="stat-label">Расходы на материалы</div><div class="stat-val">${fmt(totalMats)} ₽</div></div>
     <div class="stat-card"><div class="stat-label">Выплачено мастерам<div style="font-size:10px;margin-top:3px;">вкл. материалы мастеров</div></div><div class="stat-val">${fmt(totalPays+totalMM)} ₽</div></div>
     <div class="stat-card"><div class="stat-label">Налог УСН 6%</div><div class="stat-val red">−${fmt(totalTax)} ₽</div></div>
     <div class="stat-card"><div class="stat-label">Прибыль до налога</div><div class="stat-val ${totalProfit>=0?'green':'red'}">${totalProfit>=0?'+':''}${fmt(totalProfit)} ₽</div></div>
     <div class="stat-card" style="border-color:rgba(62,207,142,0.3);background:rgba(62,207,142,0.04);"><div class="stat-label">Прибыль после налога</div><div class="stat-val ${totalProfitNet>=0?'green':'red'}">${totalProfitNet>=0?'+':''}${fmt(totalProfitNet)} ₽</div></div>
-    <div class="stat-card" style="border-color:rgba(79,156,249,0.35);background:rgba(79,156,249,0.06);"><div class="stat-label">💰 Остаток денег<div style="font-size:10px;margin-top:3px;">по всем заказам</div></div><div class="stat-val ${totalCash>=0?'green':'red'}">${fmt(totalCash)} ₽</div></div>
+    <div class="stat-card" style="border-color:rgba(79,156,249,0.35);background:rgba(79,156,249,0.06);"><div class="stat-label">💰 Остаток денег<div style="font-size:10px;margin-top:3px;">по выбранным заказам</div></div><div class="stat-val ${totalCash>=0?'green':'red'}">${fmt(totalCash)} ₽</div></div>
     <div class="stat-card"><div class="stat-label">Долг клиентов</div><div class="stat-val ${clientDebtTotal>0?'amber':'green'}">${clientDebtTotal>0?fmt(clientDebtTotal)+' ₽':'Нет долгов'}</div></div>
     <div class="stat-card"><div class="stat-label">Долг мастерам</div><div class="stat-val ${masterDebtTotal>0?'purple':'green'}">${masterDebtTotal>0?fmt(masterDebtTotal)+' ₽':'Нет долгов'}</div></div>
   `;
