@@ -129,16 +129,32 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height
   <button class="nav-btn" onclick="showPage('sync')">☁️ СИНХ</button>
 </nav>
 
-<div class="page active" id="page-orders">
+  <div class="page active" id="page-orders">
   <div class="page-header">
     <div class="page-title">Мои заказы</div>
     <button class="btn-add" onclick="openNew()">+ Новый</button>
+  </div>
+  <div class="filters">
+    <select id="filter-year" onchange="renderOrders()">
+      <option value="">Все годы</option>
+    </select>
+    <select id="filter-status" onchange="renderOrders()">
+      <option value="">Все статусы</option>
+      <option value="new">Новый</option>
+      <option value="work">В работе</option>
+      <option value="done">Выполнен</option>
+    </select>
   </div>
   <div id="orders-list"></div>
 </div>
 
 <div class="page" id="page-stats">
   <div class="page-header"><div class="page-title">Итоги</div></div>
+    <div class="filters" style="grid-template-columns:1fr;">
+    <select id="stats-year" onchange="renderStats()">
+      <option value="">Все годы</option>
+    </select>
+  </div>
   <div id="stats-content"></div>
 </div>
 
