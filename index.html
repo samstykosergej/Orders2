@@ -675,7 +675,7 @@ function deleteOrder(){
 function renderTempLists(){
   const iTotal=itemsSum(tempItems);
     document.getElementById('items-list').innerHTML=tempItems.map((it,i)=>
-      `<div class="row-item"><div><div class="row-item-name">${it.name} × ${it.qty} шт.</div><div class="row-item-detail">${it.price?fmt(it.price)+' ₽/шт. · '+fmt(Number(it.price)*Number(it.qty))+' ₽':''}</div></div><button class="row-del" onclick="removeItem(${i})">×</button></div>`
+      `<div class="row-item"><div><div class="row-item-name">${it.name} × ${it.qty} шт.</div><div class="row-item-detail">${it.price?fmt(it.price)+' ₽/шт. · '+fmt(Number(it.price)*Number(it.qty))+' ₽':''}</div></div><button class="row-del" onclick="removeItem(${i})">×</button></div>`).join('');
   document.getElementById('items-total-block').innerHTML=iTotal>0
     ?`<div class="total-row"><span>Итого по позициям</span><strong style="color:var(--accent)">${fmt(iTotal)} ₽</strong></div>`:'';
   document.getElementById('client-pays-list').innerHTML=tempClientPays.map((p,i)=>
