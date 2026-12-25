@@ -513,7 +513,7 @@ function openDetail(id){
     html+=`<div class="detail-section"><div class="detail-section-title">Позиции заказа</div>`;
     o.items.forEach(i=>{
       const sum=Number(i.price||0)*Number(i.qty||1);
-      html+=`<div class="detail-row"><span class="dr-label">${i.name} × ${i.qty} шт.</span><span class="dr-val">${i.price?fmt(sum)+' ₽':'-'}</span></div>`;
+           html+=`<div class="detail-row"><span class="dr-label">${i.name} × ${i.qty} шт.<span style="display:block;font-size:11px;color:var(--muted);">${i.price?fmt(i.price)+' ₽/шт.':''}</span></span><span class="dr-val">${i.price?fmt(sum)+' ₽':'-'}</span></div>`;
     });
     if(itemsSum(o.items)>0) html+=`<div class="detail-row" style="font-weight:600;"><span class="dr-label">Итого</span><span class="dr-val" style="color:var(--accent);">${fmt(itemsSum(o.items))} ₽</span></div>`;
     html+=`</div>`;
@@ -674,7 +674,7 @@ function deleteOrder(){
 
 function renderTempLists(){
   const iTotal=itemsSum(tempItems);
-  document.getElementById('items-list').innerHTML=tempItems.map((it,i)=>
+    document.getElementById('items-list').innerHTML=tempItems.map((it,i)=>
     `<div class="row-item"><div><div class="row-item-name">${it.name} × ${it.qty} шт.</div><div class="row-item-detail">${it.price?fmt(Number(it.price)*Number(it.qty))+' ₽':''}</div></div><button class="row-del" onclick="removeItem(${i})">×</button></div>`).join('');
   document.getElementById('items-total-block').innerHTML=iTotal>0
     ?`<div class="total-row"><span>Итого по позициям</span><strong style="color:var(--accent)">${fmt(iTotal)} ₽</strong></div>`:'';
