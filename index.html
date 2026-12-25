@@ -352,7 +352,7 @@ function masterAdvance(o){
   return Math.round(Number(o.masterTotal||0)*Number(o.masterAdvPct||0)/100); // старые заказы с процентом
 }
 function advPctText(o){const t=Number(o.masterTotal||0),a=masterAdvance(o);return t>0?(Math.round(a/t*1000)/10)+'%':'';}
-function masterOutlay(o){return Math.max(masterAdvance(o),mmSum(o)+paidSum(o.payments));}
+function masterOutlay(o){return mmSum(o)+paidSum(o.payments);}
 // Сколько из аванса ещё нужно отдать мастеру (аванс − материалы мастера − уже выданное)
 function advanceLeft(o){return masterAdvance(o)-mmSum(o)-paidSum(o.payments);}
 // Сколько по договору с мастером уже закрыто: выплаты + купленные для него материалы
@@ -490,7 +490,7 @@ function openDetail(id){
         <div class="sum-card"><div class="sc-label">Налог УСН 6%</div><div class="sc-val red">−${fmt(tax)} ₽</div></div>
         <div class="sum-card"><div class="sc-label">Прибыль до налога</div><div class="sc-val ${profit>=0?'green':'red'}">${profit>=0?'+':''}${fmt(profit)} ₽</div></div>
         <div class="sum-card" style="border:1px solid rgba(62,207,142,0.3);background:rgba(62,207,142,0.06);"><div class="sc-label">Прибыль после налога</div><div class="sc-val ${profitNet>=0?'green':'red'}">${profitNet>=0?'+':''}${fmt(profitNet)} ₽</div></div>
-        <div class="sum-card wide" style="border:1px solid rgba(79,156,249,0.35);background:rgba(79,156,249,0.07);"><div class="sc-label">💰 Остаток денег</div><div class="sc-val ${cash>=0?'green':'red'}" style="font-size:20px;">${fmt(cash)} ₽</div><div class="sc-hint">Получено ${fmt(paidC)} − налог ${fmt(taxReceived)} − мои материалы ${fmt(mats)} − ${adv>0?'аванс мастеру (с его материалами)':'мастеру и его материалы'} ${fmt(outlay)}</div></div>
+        <div class="sum-card wide" style="border:1px solid rgba(79,156,249,0.35);background:rgba(79,156,249,0.07);"><div class="sc-label">💰 Остаток денег</div><div class="sc-val ${cash>=0?'green':'red'}" style="font-size:20px;">${fmt(cash)} ₽</div><div class="sc-hint">Получено ${fmt(paidC)} − налог ${fmt(taxReceived)} − мои материалы ${fmt(mats)} − материалы мастера ${fmt(mm)} − выплачено мастеру ${fmt(paidM)}</div></div>
       </div>
     </div>`;
 
